@@ -1,0 +1,672 @@
+from pathlib import Path
+import webbrowser
+
+html = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sujay Raju Shanbhag | Official Portfolio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--gold:#d4af65;
+--light:#f5dfac;
+--black:#080808;
+--card:#111110;
+--muted:#aaa69f;
+}
+html{scroll-behavior:smooth}
+body{
+background:var(--black);
+color:#f5f2eb;
+font-family:'Montserrat',Arial,sans-serif;
+overflow-x:hidden;
+}
+::selection{background:var(--gold);color:black}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif}
+.gold{color:var(--gold)}
+.container{width:min(1200px,90%);margin:auto}
+section{padding:100px 0;scroll-margin-top:65px}
+.eyebrow{
+font-size:11px;letter-spacing:4px;
+text-transform:uppercase;color:var(--gold);
+margin-bottom:16px;font-weight:600;
+}
+.section-title{
+font-size:clamp(42px,6vw,76px);
+line-height:1.05;margin-bottom:24px;
+}
+p{line-height:1.85;color:#c6c2ba}
+.line{
+width:70px;height:2px;
+background:linear-gradient(90deg,var(--gold),transparent);
+margin:20px 0 30px;
+}
+
+/* LOADING SCREEN */
+#loader{
+position:fixed;inset:0;background:#050505;
+z-index:9999;display:grid;place-items:center;
+transition:opacity .7s,visibility .7s;
+}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-logo{
+font-family:Georgia,serif;font-size:65px;
+color:var(--gold);letter-spacing:8px;
+animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{to{opacity:.35;transform:scale(.94)}}
+
+/* NAVIGATION */
+nav{
+position:fixed;top:0;width:100%;z-index:1000;
+background:rgba(8,8,8,.85);
+backdrop-filter:blur(18px);
+border-bottom:1px solid #d4af6525;
+}
+.nav-inner{
+height:76px;display:flex;
+align-items:center;justify-content:space-between;
+}
+.logo{
+font-family:Georgia,serif;
+font-size:28px;font-weight:bold;
+letter-spacing:3px;color:var(--gold);
+}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{
+font-size:11px;text-transform:uppercase;
+letter-spacing:1.4px;transition:.3s;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.menu-btn{
+display:none;background:none;color:var(--gold);
+border:1px solid var(--gold);padding:8px 12px;
+font-size:20px;cursor:pointer;
+}
+#progress{
+position:absolute;bottom:0;left:0;height:2px;
+background:var(--gold);width:0%;
+}
+
+/* HERO */
+.hero{
+position:relative;min-height:100vh;
+display:flex;align-items:center;
+overflow:hidden;padding:120px 0 65px;
+background:radial-gradient(ellipse at 75% 40%,#302517 0%,#100e0a 32%,#080808 72%);
+}
+#particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-grid{
+position:relative;z-index:2;
+display:grid;grid-template-columns:1.2fr 1fr;
+align-items:center;gap:35px;
+}
+.hero h1{
+font-size:clamp(52px,7.5vw,108px);
+line-height:.92;font-weight:600;
+letter-spacing:-2px;
+}
+.hero h1 span{display:block}
+.hero h1 .surname{
+background:linear-gradient(110deg,#9c7334,#f9e5ad,#c59647);
+-webkit-background-clip:text;background-clip:text;
+color:transparent;
+}
+.hero-tag{
+font-size:clamp(13px,2vw,21px);
+letter-spacing:3px;color:var(--gold);
+margin:24px 0;
+}
+.hero-copy{max-width:560px;font-size:15px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:15px;margin-top:30px}
+.btn{
+display:inline-flex;align-items:center;justify-content:center;
+padding:15px 25px;border:1px solid var(--gold);
+font-size:11px;letter-spacing:2px;
+text-transform:uppercase;font-weight:600;
+transition:transform .3s,box-shadow .3s,background .3s;
+}
+.btn:hover{transform:translateY(-4px);box-shadow:0 8px 30px #d4af6533}
+.btn-primary{background:var(--gold);color:#080808}
+.btn-outline{color:var(--gold);background:transparent}
+.portrait{
+position:relative;aspect-ratio:4/5;
+max-width:430px;width:100%;margin:auto;
+border:1px solid #d4af6570;
+border-radius:160px 160px 8px 8px;
+background:linear-gradient(145deg,#211a10,#0b0b0b);
+box-shadow:0 0 70px #c59a4120;
+overflow:hidden;
+}
+.portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.portrait::after{
+content:"";position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(0deg,#08080855,transparent 35%);
+}
+.portrait-label{
+position:absolute;bottom:15px;left:0;right:0;text-align:center;
+color:var(--light);font-size:10px;letter-spacing:3px;z-index:2;
+}
+.hero-text{animation:rise 1s ease both}
+.portrait-wrap{animation:rise 1.4s ease both}
+@keyframes rise{
+from{opacity:0;transform:translateY(35px)}
+to{opacity:1;transform:translateY(0)}
+}
+.scroll-note{
+margin-top:35px;color:var(--muted);
+font-size:10px;letter-spacing:3px;
+}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{
+background:linear-gradient(145deg,#191713,#0d0d0d);
+border:1px solid #d4af652a;
+border-radius:14px;padding:28px;
+transition:transform .35s,border-color .35s,box-shadow .35s;
+}
+.card:hover{
+transform:translateY(-7px);
+border-color:#d4af6588;
+box-shadow:0 12px 35px #0008;
+}
+.card h3{font-size:31px;color:var(--light);margin-bottom:12px}
+.card p{font-size:14px}
+.tag{
+display:inline-block;padding:6px 11px;
+border:1px solid #d4af6540;border-radius:30px;
+color:var(--gold);font-size:10px;
+letter-spacing:1px;text-transform:uppercase;
+margin-bottom:15px;
+}
+.alt{background:#0d0d0c;border-block:1px solid #ffffff08}
+.about-grid{
+display:grid;grid-template-columns:1fr 1fr;
+gap:30px;align-items:start;
+}
+.quote{
+border-left:3px solid var(--gold);
+padding:18px 25px;margin-top:25px;
+font-family:Georgia,serif;font-style:italic;
+font-size:22px;color:var(--light);
+background:#d4af6508;
+}
+.stats{
+display:grid;grid-template-columns:repeat(4,1fr);
+gap:15px;margin-top:35px;
+}
+.stat{text-align:center;padding:22px 8px;border:1px solid #d4af6525;border-radius:10px}
+.stat strong{display:block;color:var(--gold);font-size:34px;font-family:Georgia,serif}
+.stat small{color:var(--muted);font-size:11px}
+.timeline{border-left:1px solid #d4af6560;margin:35px 0 0 10px}
+.timeline-item{position:relative;padding:0 0 30px 30px}
+.timeline-item::before{
+content:"";position:absolute;left:-6px;top:5px;
+width:11px;height:11px;border-radius:50%;
+background:var(--gold);box-shadow:0 0 14px #d4af65;
+}
+.timeline-item h3{font-size:27px;color:var(--light)}
+.timeline-item p{font-size:14px}
+.timeline-item .year{font-size:11px;letter-spacing:2px;color:var(--gold)}
+.skill-list{display:flex;flex-wrap:wrap;gap:12px}
+.skill{
+padding:12px 18px;border-radius:7px;
+border:1px solid #d4af6533;background:#14120e;
+font-size:13px;color:var(--light);
+}
+.big-brand{
+font-family:Georgia,serif;font-size:clamp(50px,9vw,110px);
+color:var(--gold);letter-spacing:5px;line-height:1.1;
+margin-bottom:15px;
+}
+.brand-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.brand-grid .card{padding:35px}
+ul{padding-left:20px;color:#c6c2ba;line-height:2}
+footer{
+padding:35px 0;border-top:1px solid #d4af6533;
+text-align:center;color:var(--muted);font-size:12px;
+}
+#topBtn{
+position:fixed;bottom:20px;right:20px;
+background:var(--gold);color:#080808;
+border:0;border-radius:50%;width:44px;height:44px;
+font-size:20px;cursor:pointer;z-index:900;
+opacity:0;pointer-events:none;transition:.3s;
+}
+#topBtn.show{opacity:1;pointer-events:auto}
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:900px){
+.nav-links{
+display:none;position:absolute;top:76px;left:0;right:0;
+background:#0d0d0d;padding:25px;flex-direction:column;
+align-items:flex-start;border-bottom:1px solid #d4af6540;
+}
+.nav-links.open{display:flex}
+.menu-btn{display:block}
+.hero-grid{grid-template-columns:1fr 1fr}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+section{padding:65px 0}
+.hero-grid,.about-grid,.brand-grid,.cards{grid-template-columns:1fr}
+.hero{padding-top:115px}
+.portrait{max-width:290px;aspect-ratio:4/4.5}
+.hero h1{font-size:clamp(48px,12vw,75px)}
+.stats{grid-template-columns:repeat(2,1fr)}
+.hero-tag{letter-spacing:2px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader"><div class="loader-logo">SRS</div></div>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="#home">SRS.</a>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">?</button>
+<div class="nav-links" id="navLinks">
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#ventures">Ventures</a>
+<a href="#education">Education</a>
+<a href="#skills">Skills</a>
+<a href="#vision">Vision</a>
+</div>
+</div>
+<div id="progress"></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+<canvas id="particles"></canvas>
+<div class="container hero-grid">
+<div class="hero-text">
+<div class="eyebrow">Personal Portfolio</div>
+<h1>
+<span>Sujay Raju</span>
+<span class="surname">Shanbhag</span>
+</h1>
+<div class="hero-tag">Student | Founder | Creator</div>
+<p class="hero-copy">
+An aspiring entrepreneur, independent creator and curious student
+building businesses, exploring ideas and working towards financial freedom.
+</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#ventures">Explore Ventures ?</a>
+<a class="btn btn-outline" href="#about">About Me</a>
+</div>
+<div class="scroll-note">? SCROLL TO EXPLORE</div>
+</div>
+
+<div class="portrait-wrap">
+<div class="portrait">
+<img src="mainimage.jpg" alt="Sujay Raju Shanbhag"
+onerror="this.style.display='none';document.getElementById('photoFallback').style.display='grid'">
+<div id="photoFallback" style="display:none;place-items:center;height:100%;font:80px Georgia;color:#d4af65">SRS</div>
+<div class="portrait-label">SUJAY RAJU SHANBHAG</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<div class="container reveal">
+<div class="eyebrow">01 / Personal Profile</div>
+<h2 class="section-title">About <span class="gold">Me</span></h2>
+<div class="line"></div>
+
+<div class="about-grid">
+<div>
+<p>
+I am a curious founder, student and creator with a passion for
+building businesses, exploring technology and understanding
+how successful ideas become real ventures.
+</p>
+<p>
+My entrepreneurial journey began with Suzzz, an independent
+brand through which I am gaining practical experience in
+marketing, sales, customer acquisition and business development.
+</p>
+<p>
+I enjoy singing, playing the piano with musical notation,
+creating content and learning about financial markets.
+</p>
+</div>
+<div class="card">
+<h3>My Philosophy</h3>
+<p>
+I believe in starting small, thinking big and learning
+through real-world experience.
+</p>
+<div class="quote">
+Start small. Think big. Build consistently.
+</div>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>89.8%</strong><small>CBSE Class 10</small></div>
+<div class="stat"><strong>76</strong><small>Mobile WPM</small></div>
+<div class="stat"><strong>60+</strong><small>Laptop WPM</small></div>
+<div class="stat"><strong>3</strong><small>Fluent Languages</small></div>
+</div>
+</div>
+</section>
+
+<!-- VENTURES -->
+<section id="ventures" class="alt">
+<div class="container reveal">
+<div class="eyebrow">02 / Entrepreneurship</div>
+<h2 class="section-title">My <span class="gold">Ventures</span></h2>
+<div class="line"></div>
+
+<div class="brand-grid">
+<div class="card">
+<div class="tag">Early-stage venture</div>
+<div class="big-brand">SUZZZ</div>
+<h3>Founder & Solo Entrepreneur</h3>
+<p>
+Suzzz is my independently managed business focused on
+on-demand clothing printing and website development
+for businesses.
+</p>
+<ul>
+<li>Custom clothing printing</li>
+<li>Business website development</li>
+<li>Branding and advertising</li>
+<li>Sales and customer acquisition</li>
+<li>4–5 potential website clients identified</li>
+</ul>
+<p>
+Currently promoting the clothing business and working
+towards the first sale.
+</p>
+</div>
+
+<div class="card">
+<div class="tag">Planned venture</div>
+<div class="big-brand">ZUNO</div>
+<h3>Restaurant Chain Vision</h3>
+<p>
+A proposed food business that aims to begin with a
+food stall in Bengaluru and gradually scale into a
+recognised restaurant chain.
+</p>
+<ul>
+<li>Start with a food stall</li>
+<li>Understand customer demand</li>
+<li>Build a strong brand identity</li>
+<li>Develop a scalable business model</li>
+<li>Expand into multiple locations</li>
+</ul>
+</div>
+</div>
+
+<div class="card" style="margin-top:25px">
+<div class="tag">Content Creation</div>
+<h3>Sujayhood</h3>
+<p>
+My experimental content channel, where I explore
+different topics, formats and creative ideas while
+developing my communication and storytelling skills.
+</p>
+</div>
+</div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+<div class="container reveal">
+<div class="eyebrow">03 / Academic Background</div>
+<h2 class="section-title">Education <span class="gold">Journey</span></h2>
+<div class="line"></div>
+
+<div class="card">
+<div class="tag">Current Education</div>
+<h3>PACE PU College, Shivamogga</h3>
+<p>1st PUC — Science (PCMCs)</p>
+<p>Physics, Chemistry, Mathematics and Computer Science.</p>
+</div>
+
+<div class="timeline">
+<div class="timeline-item">
+<div class="year">LKG – UKG</div>
+<h3>Future Ray High School</h3>
+</div>
+<div class="timeline-item">
+<div class="year">CLASS 1 – 5</div>
+<h3>Vales Global School</h3>
+<p>Bengaluru</p>
+</div>
+<div class="timeline-item">
+<div class="year">CLASS 5 – 10</div>
+<h3>Shriniketana School</h3>
+<p>Isloor — CBSE Class 10: 89.8%</p>
+</div>
+<div class="timeline-item">
+<div class="year">1ST PUC – PRESENT</div>
+<h3>PACE PU College</h3>
+<p>Shivamogga — Science (PCMCs)</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="alt">
+<div class="container reveal">
+<div class="eyebrow">04 / Skills & Interests</div>
+<h2 class="section-title">Beyond the <span class="gold">Classroom</span></h2>
+<div class="line"></div>
+
+<div class="cards">
+<div class="card">
+<h3>Entrepreneurship</h3>
+<p>Business development, sales, marketing, branding and customer acquisition.</p>
+</div>
+<div class="card">
+<h3>Music</h3>
+<p>Junior graduate in Hindustani classical vocal music from Karnataka. Singing and piano with notation.</p>
+</div>
+<div class="card">
+<h3>Technology</h3>
+<p>Website development, digital creation and exploring new technologies.</p>
+</div>
+<div class="card">
+<h3>Badminton</h3>
+<p>My favourite sport and one of my preferred recreational activities.</p>
+</div>
+<div class="card">
+<h3>Languages</h3>
+<p>Fluent in English, Hindi and Kannada. Currently learning German.</p>
+</div>
+<div class="card">
+<h3>Typing</h3>
+<p>Approximately 76 WPM on mobile and 60+ WPM on a laptop.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- PERSONALITY -->
+<section id="personality">
+<div class="container reveal">
+<div class="eyebrow">05 / Personality</div>
+<h2 class="section-title">The Person <span class="gold">Behind It</span></h2>
+<div class="line"></div>
+<div class="about-grid">
+<p>
+I am naturally introverted and enjoy spending time
+independently. Although I may hesitate to initiate
+conversations, I enjoy expressing myself through
+content creation, music and entrepreneurial activities.
+</p>
+<div class="card">
+<h3>Personal Interests</h3>
+<div class="skill-list">
+<span class="skill">Business</span>
+<span class="skill">Sales</span>
+<span class="skill">Music</span>
+<span class="skill">Badminton</span>
+<span class="skill">Technology</span>
+<span class="skill">Content Creation</span>
+<span class="skill">Financial Markets</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- VISION -->
+<section id="vision" class="alt">
+<div class="container reveal">
+<div class="eyebrow">06 / Future Aspirations</div>
+<h2 class="section-title">My <span class="gold">Vision</span></h2>
+<div class="line"></div>
+
+<div class="cards">
+<div class="card">
+<h3>Wealth Creation</h3>
+<p>
+Build sustainable businesses and achieve financial
+independence that creates lasting opportunities for my family.
+</p>
+</div>
+<div class="card">
+<h3>Management Education</h3>
+<p>
+Prepare for IPMAT and pursue management education
+at a leading business school in India.
+</p>
+</div>
+<div class="card">
+<h3>Global Recognition</h3>
+<p>
+Aspire to speak on a TEDx stage and have a meaningful
+conversation on Raj Shamani's podcast someday.
+</p>
+</div>
+</div>
+
+<div class="quote">
+I want to create wealth, build businesses and transform
+my family's financial future.
+</div>
+</div>
+</section>
+
+<footer>
+<div class="container">
+<div class="logo">SRS.</div>
+<p>© Sujay Raju Shanbhag</p>
+<p>Student | Founder | Creator</p>
+</div>
+</footer>
+
+<button id="topBtn" aria-label="Back to top">?</button>
+
+<script>
+// Loading screen
+window.addEventListener("load",()=>{
+setTimeout(()=>document.getElementById("loader").classList.add("hide"),500);
+});
+setTimeout(()=>document.getElementById("loader").classList.add("hide"),2500);
+
+// Mobile navigation
+const menu=document.getElementById("menuBtn");
+const links=document.getElementById("navLinks");
+menu.addEventListener("click",()=>{
+const open=links.classList.toggle("open");
+menu.setAttribute("aria-expanded",open);
+});
+links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+links.classList.remove("open");
+menu.setAttribute("aria-expanded","false");
+}));
+
+// Scroll reveal
+const observer=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.add("visible");
+observer.unobserve(e.target);
+}
+});
+},{threshold:0.08});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+// Scroll progress and back to top
+const topBtn=document.getElementById("topBtn");
+window.addEventListener("scroll",()=>{
+const total=document.documentElement.scrollHeight-innerHeight;
+document.getElementById("progress").style.width=
+(total>0?scrollY/total*100:0)+"%";
+topBtn.classList.toggle("show",scrollY>500);
+});
+topBtn.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+
+// Animated golden particles
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+let w,h,particles=[];
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function resize(){
+w=canvas.clientWidth;
+h=canvas.clientHeight;
+canvas.width=w;
+canvas.height=h;
+particles=Array.from({length:Math.min(90,Math.floor(w/14))},()=>({
+x:Math.random()*w,
+y:Math.random()*h,
+r:Math.random()*1.6+.3,
+speed:Math.random()*.35+.1,
+alpha:Math.random()*.5+.15
+}));
+}
+function draw(){
+ctx.clearRect(0,0,w,h);
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="rgba(212,175,101,"+p.alpha+")";
+ctx.fill();
+if(!reduced){
+p.y-=p.speed;
+if(p.y<0){p.y=h;p.x=Math.random()*w;}
+}
+});
+if(!reduced)requestAnimationFrame(draw);
+}
+window.addEventListener("resize",resize);
+resize();
+draw();
+</script>
+</body>
+</html>
+"""
+
+# Save website in the same folder as this Python script
+folder = Path(__file__).resolve().parent
+website = folder / "index.html"
+website.write_text(html, encoding="utf-8")
+
+print("Website created successfully!")
+print("Location:", website)
+
+webbrowser.open(website.as_uri())
